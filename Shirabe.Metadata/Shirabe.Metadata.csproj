@@ -26,6 +26,7 @@
         <PublishRepositoryUrl>true</PublishRepositoryUrl>
         <IncludeSymbols>true</IncludeSymbols>
         <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+        <PackageIconUrl>https://github.com/zimavi/Shirabe.Metadata/raw/master/icon.png</PackageIconUrl>
     </PropertyGroup>
 
     <ItemGroup>
