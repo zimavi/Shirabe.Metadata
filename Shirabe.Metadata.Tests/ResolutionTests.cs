@@ -1,7 +1,7 @@
 using Shirabe.Metadata;
 using Xunit;
 
-namespace Shirabe.Tests;
+namespace Shirabe.Metadata.Tests;
 
 public sealed class ResolutionTests
 {

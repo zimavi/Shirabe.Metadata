@@ -1,9 +1,8 @@
 using System.Text.Json;
-using Shirabe.Core.Metadata;
 using Shirabe.Metadata;
 using Xunit;
 
-namespace Shirabe.Tests;
+namespace Shirabe.Metadata.Tests;
 
 public class FieldDefinitionTests
 {

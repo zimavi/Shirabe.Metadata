@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Shirabe.Metadata/Shirabe.Metadata.csproj" />
+  <Project Path="Shirabe.Metadata.Tests/Shirabe.Metadata.Tests.csproj" />
+</Solution>

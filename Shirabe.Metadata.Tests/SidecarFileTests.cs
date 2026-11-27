@@ -3,7 +3,7 @@ using System.Text.Json.Nodes;
 using Shirabe.Metadata;
 using Xunit;
 
-namespace Shirabe.Tests;
+namespace Shirabe.Metadata.Tests;
 
 public class SidecarFileTests
 {

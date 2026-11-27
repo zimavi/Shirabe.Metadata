@@ -3,7 +3,7 @@ using System.Text.Json.Nodes;
 using Shirabe.Metadata;
 using Xunit;
 
-namespace Shirabe.Tests;
+namespace Shirabe.Metadata.Tests;
 
 /// <summary>The Shirabe Metadata Format, draft 0.1: reading, validating and writing documents.</summary>
 public class MetadataDocumentTests

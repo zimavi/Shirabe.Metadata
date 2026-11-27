@@ -1,0 +1,7 @@
+<Project>
+  <!-- version.txt (one line, SemVer such as 0.1.0 or 0.2.0-beta.1) is the one place the version lives: the package and
+       the publish workflow both read it. -->
+  <PropertyGroup>
+    <Version>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)version.txt').Trim())</Version>
+  </PropertyGroup>
+</Project>
