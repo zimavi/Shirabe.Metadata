@@ -80,4 +80,33 @@ public sealed class ResolutionTests
     {
         Assert.Equal(new Resolved(null, null, null, null, null, null), Resolution.Resolve([]));
     }
+
+    [Theory]
+    [InlineData("""{ "role": "artist", "artist": { "name": "A" } }, { "role": "featured", "artist": { "name": "F" } }""", "A")]
+    [InlineData("""{ "role": "artist", "artist": { "name": "A" } }, { "role": "album-artist", "artist": { "name": "Various" } }""", "Various")]
+    [InlineData("""{ "role": "guitar", "artist": { "name": "G" } }""", null)]
+    public void The_album_artist_is_the_credited_one_else_the_main_artist_never_a_featured_one(string credits, string? expected)
+    {
+        Assert.Equal(expected, Resolution.Resolve([Doc($"\"credits\": [ {credits} ]")]).AlbumArtist);
+    }
+
+    [Fact]
+    public void Year_disc_and_track_come_from_the_release_that_names_the_album()
+    {
+        var resolved = Resolution.Resolve([Doc("""
+            "releases": [ { "disc": 9 }, { "title": "Named", "date": "2023-05-01", "disc": 2, "track": 7 }, { "title": "Other", "date": "1999" } ]
+            """)]);
+
+        Assert.Equal(("Named", 2023, 2, 7), (resolved.Album, resolved.Year, resolved.Disc, resolved.Track));
+    }
+
+    [Fact]
+    public void A_malformed_date_or_number_says_nothing()
+    {
+        var resolved = Resolution.Resolve([Doc("""
+            "releases": [ { "title": "Named", "date": "soon", "disc": 0, "track": "3" } ]
+            """)]);
+
+        Assert.Equal((null, null, null), (resolved.Year, resolved.Disc, resolved.Track));
+    }
 }
