@@ -55,6 +55,18 @@ public sealed class ResolutionTests
     }
 
     [Fact]
+    public void The_artists_are_also_given_one_by_one_with_their_roles()
+    {
+        var resolved = Resolution.Resolve([Doc("""
+            "credits": [ { "role": "artist", "artist": { "name": "A & Sons" } }, { "role": "guitar", "artist": { "name": "G" } }, { "role": "featured", "artist": { "name": "F" } } ]
+            """)]);
+
+        Assert.Equal([new CreditedArtist("A & Sons", "artist"), new CreditedArtist("F", "featured")], resolved.Artists);
+        Assert.Equal([new CreditedArtist("A & Sons", "artist")], resolved.AlbumArtists);
+        Assert.Equal("A & Sons & F", Resolution.Join(resolved.Artists));
+    }
+
+    [Fact]
     public void The_cover_carries_its_hash_only_when_the_hash_is_well_formed()
     {
         var hash = new string('a', 64);

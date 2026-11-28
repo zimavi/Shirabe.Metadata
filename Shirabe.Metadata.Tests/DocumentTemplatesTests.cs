@@ -33,6 +33,18 @@ public class DocumentTemplatesTests
     }
 
     [Fact]
+    public void Artists_known_one_by_one_become_a_credit_each()
+    {
+        var document = DocumentTemplates.New(Subject, "canonical", Now, "Telephone",
+            [new("Lady Gaga", "artist"), new(" ", "artist"), new(" Beyonce ", "featured")], null);
+
+        Assert.Empty(document.Validate());
+        Assert.Equal(
+            [new CreditedArtist("Lady Gaga", "artist"), new CreditedArtist("Beyonce", "featured")],
+            Resolution.Resolve([document]).Artists);
+    }
+
+    [Fact]
     public void A_personal_template_starts_empty_because_it_holds_only_your_own_additions()
     {
         var document = DocumentTemplates.New(Subject, "personal", Now, "Poker Face", "Lady Gaga", "The Fame");
