@@ -1,6 +1,6 @@
 namespace Shirabe.Metadata;
 
-/// <summary>The fixed names of the Shirabe Metadata Format, draft 0.1 (wiki/Metadata-Standard.md).</summary>
+/// <summary>The fixed names of the Shirabe Metadata Format, draft 0.2 (wiki/Metadata-Standard.md).</summary>
 public static class StandardVocabulary
 {
     public static IReadOnlySet<string> Layers { get; } = new HashSet<string> { "canonical", "community", "personal" };
@@ -11,7 +11,7 @@ public static class StandardVocabulary
 
     /// <summary>Core fields of a recording (section 5).</summary>
     public static IReadOnlySet<string> CoreFields { get; } =
-        new HashSet<string> { "title", "credits", "releases", "artwork", "links", "description", "presentation" };
+        new HashSet<string> { "title", "credits", "releases", "artwork", "video", "links", "description", "presentation" };
 
     /// <summary>Credit roles (section 6). Others must be namespaced.</summary>
     public static IReadOnlySet<string> CoreRoles { get; } = new HashSet<string>
@@ -35,5 +35,5 @@ public static class StandardVocabulary
     public static IReadOnlySet<string> Transitions { get; } = new HashSet<string> { "cut", "fade", "slide" };
 
     /// <summary>The newest format version this code knows.</summary>
-    public const string Version = "0.1";
+    public const string Version = "0.2";
 }

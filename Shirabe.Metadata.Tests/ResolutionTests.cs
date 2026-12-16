@@ -88,6 +88,28 @@ public sealed class ResolutionTests
     }
 
     [Fact]
+    public void Videos_keep_their_order_and_need_https_and_a_label()
+    {
+        var hash = new string('a', 64);
+        var resolved = Resolution.Resolve(
+        [
+            Doc($$"""
+                "video": [
+                    { "url": "http://example.com/plain.webm", "label": "Plain" },
+                    { "url": "https://example.com/unnamed.webm" },
+                    { "url": "https://example.com/first.webm", "label": "Music video", "sha256": "{{hash}}", "mime": "video/webm" },
+                    { "url": "https://example.com/second.webm", "label": "Live", "sha256": "ABC" }
+                ]
+                """),
+            Doc(""" "video": [ { "url": "https://example.com/other.webm", "label": "Other" } ] """),
+        ]);
+
+        Assert.Equal(
+            [new VideoLink("https://example.com/first.webm", "Music video", hash, "video/webm"), new VideoLink("https://example.com/second.webm", "Live")],
+            resolved.Videos);
+    }
+
+    [Fact]
     public void No_documents_say_nothing()
     {
         Assert.Equal(new Resolved(null, null, null, null, null, null), Resolution.Resolve([]));

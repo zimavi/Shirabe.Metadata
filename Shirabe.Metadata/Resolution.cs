@@ -19,7 +19,15 @@ public sealed record Resolved(
 
     /// <summary>The credits <see cref="AlbumArtist"/> joins.</summary>
     public IReadOnlyList<CreditedArtist> AlbumArtists { get; init; } = [];
+
+    /// <summary>The <c>https</c> video links, in the order written: a player takes the first one it can play.</summary>
+    public IReadOnlyList<VideoLink> Videos { get; init; } = [];
 }
+
+/// <summary>One video of a recording (section 7).</summary>
+/// <param name="Sha256">The lowercase hex hash the link promises, when it has a well-formed one.</param>
+/// <param name="Mime">The expected media type, when the link names one.</param>
+public sealed record VideoLink(string Url, string Label, string? Sha256 = null, string? Mime = null);
 
 /// <summary>One artist of a credit list.</summary>
 /// <param name="Role">The role of the credit (section 6): <c>artist</c>, <c>featured</c>, <c>album-artist</c>...</param>
@@ -44,15 +52,23 @@ public static class Resolution
         var cover = Items(documents, "artwork").Where(a => Text(a["role"]) == "front" && Https(Text(a["url"])) is not null).FirstOrDefault();
         var link = Items(documents, "links").Select(l => (Url: Https(Text(l["url"])), Label: Text(l["label"]))).FirstOrDefault(l => l.Url is not null && l.Label is not null);
 
-        var sha = Text(cover?["sha256"]);
-        return new Resolved(title, Join(artists), Text(release?["title"]), Text(cover?["url"]), link.Url, link.Label,
-            sha is { Length: 64 } && sha.All(c => c is (>= '0' and <= '9') or (>= 'a' and <= 'f')) ? sha : null,
+        // ToArray for the same reason as in WithRoles.
+        var videos = Items(documents, "video")
+            .Where(v => Https(Text(v["url"])) is not null && Text(v["label"]) is not null)
+            .Select(v => new VideoLink(Text(v["url"])!, Text(v["label"])!, Sha256(v["sha256"]), Text(v["mime"])))
+            .ToArray();
+
+        return new Resolved(title, Join(artists), Text(release?["title"]), Text(cover?["url"]), link.Url, link.Label, Sha256(cover?["sha256"]),
             Join(albumArtists), YearOf(Text(release?["date"])), Number(release?["disc"]), Number(release?["track"]))
         {
             Artists = artists,
             AlbumArtists = albumArtists,
+            Videos = videos,
         };
     }
+
+    private static string? Sha256(JsonNode? node) =>
+        Text(node) is { Length: 64 } sha && sha.All(c => c is (>= '0' and <= '9') or (>= 'a' and <= 'f')) ? sha : null;
 
     // ToArray: an empty result is the shared empty array, so results that say nothing stay Equal.
     private static CreditedArtist[] WithRoles(List<JsonObject> credits, params string[] roles) =>
