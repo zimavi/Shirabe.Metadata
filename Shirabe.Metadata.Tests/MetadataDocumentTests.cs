@@ -180,7 +180,7 @@ public class MetadataDocumentTests
         ("not our format", d => d["format"] = "something.else", "format", ProblemSeverity.Error),
         ("version not MAJOR.MINOR", d => d["version"] = "1", "version", ProblemSeverity.Error),
         ("unknown major version", d => d["version"] = "1.0", "version", ProblemSeverity.Error),
-        ("newer minor version", d => d["version"] = "0.2", "version", ProblemSeverity.Warning),
+        ("newer minor version", d => d["version"] = "0.3", "version", ProblemSeverity.Warning),
         ("subject missing", d => d.Remove("subject"), "subject", ProblemSeverity.Error),
         ("subject type not supported", d => d["subject"]!["type"] = "release", "subject.type", ProblemSeverity.Error),
         ("subject id not a uuid", d => d["subject"]!["id"] = "song-1", "subject.id", ProblemSeverity.Error),
@@ -222,6 +222,9 @@ public class MetadataDocumentTests
         ("link without a label", d => d["fields"]!["links"]![0]!.AsObject().Remove("label"), "fields.links[0].label", ProblemSeverity.Error),
         ("presentation not an object", d => d["fields"]!["presentation"] = 5, "fields.presentation", ProblemSeverity.Error),
         ("presentation duration zero", d => d["fields"]!["presentation"]!["duration"] = 0, "fields.presentation.duration", ProblemSeverity.Error),
+        ("video not a list", d => d["fields"]!["video"] = "https://example.com/v.webm", "fields.video", ProblemSeverity.Error),
+        ("video without a label", d => d["fields"]!["video"] = JsonNode.Parse("""[ { "url": "https://example.com/v.webm" } ]"""), "fields.video[0].label", ProblemSeverity.Error),
+        ("video over http", d => d["fields"]!["video"] = JsonNode.Parse("""[ { "url": "http://example.com/v.webm", "label": "Video" } ]"""), "fields.video[0]", ProblemSeverity.Error),
         ("presentation without tracks", d => d["fields"]!["presentation"]!.AsObject().Remove("tracks"), "fields.presentation.tracks", ProblemSeverity.Error),
         ("track unknown", d => d["fields"]!["presentation"]!["tracks"]!["zoom"] = new JsonArray(), "fields.presentation.tracks.zoom", ProblemSeverity.Error),
         ("track not a list", d => d["fields"]!["presentation"]!["tracks"]!["note"] = "hi", "fields.presentation.tracks.note", ProblemSeverity.Error),
@@ -269,6 +272,7 @@ public class MetadataDocumentTests
             ("an empty list of performers", d => d["fields"]!["presentation"]!["tracks"]!["performers"]![0]!["value"] = new JsonArray()),
             ("a presentation without a duration", d => d["fields"]!["presentation"]!.AsObject().Remove("duration")),
             ("a file link in a personal document", d => { d["layer"] = "personal"; d["fields"]!["artwork"]![0]!["url"] = "file:///C:/cover.jpg"; }),
+            ("a video link with a label and no role", d => d["fields"]!["video"] = JsonNode.Parse("""[ { "url": "https://example.com/v.webm", "label": "Music video", "mime": "video/webm" } ]""")),
             ("an empty presentation", d => d["fields"]!["presentation"] = Node("""{ "tracks": { } }""")),
         ];
 

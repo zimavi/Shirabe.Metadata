@@ -45,16 +45,16 @@ internal sealed partial class DocumentValidator(JsonObject root)
         var match = VersionPattern().Match(Text(root["version"]) ?? "");
         if (!match.Success)
         {
-            Error("version", "Must be MAJOR.MINOR, for example \"0.1\".");
+            Error("version", "Must be MAJOR.MINOR, for example \"0.2\".");
             return;
         }
 
         if (match.Groups[1].Value != "0")
             Error("version", $"Version {match.Value} is not supported; this reader knows version 0.x.");
-        else if (int.Parse(match.Groups[2].Value, CultureInfo.InvariantCulture) > 1)
+        else if (int.Parse(match.Groups[2].Value, CultureInfo.InvariantCulture) > 2)
         {
             _newerMinor = true;
-            Warn("version", $"Version {match.Value} is newer than this reader (0.1): parts it does not know are kept, but not checked.");
+            Warn("version", $"Version {match.Value} is newer than this reader ({StandardVocabulary.Version}): parts it does not know are kept, but not checked.");
         }
     }
 
@@ -68,7 +68,7 @@ internal sealed partial class DocumentValidator(JsonObject root)
 
         var type = Text(subject["type"]);
         if (type is null || !StandardVocabulary.SubjectTypes.Contains(type))
-            Error("subject.type", "Must be \"recording\" in version 0.1.");
+            Error("subject.type", "Must be \"recording\" in version 0.x.");
 
         if (!Guid.TryParse(Text(subject["id"]), out _))
             Error("subject.id", "Must be a UUID, for example 0192f0a8-7c1e-7a53-9d0e-3b6f2a1c4d55.");
@@ -227,7 +227,7 @@ internal sealed partial class DocumentValidator(JsonObject root)
             case "artwork":
                 EachItem(node, path, (item, at) => CheckLink(item, at, needRole: true, needLabel: false));
                 break;
-            case "links":
+            case "video" or "links":
                 EachItem(node, path, (item, at) => CheckLink(item, at, needRole: false, needLabel: true));
                 break;
             case "presentation":
